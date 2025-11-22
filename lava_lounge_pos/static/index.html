@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lava Lounge POS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .lava-gradient {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .cart-item {
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="text-3xl font-bold">🌋 Lava Lounge</div>
+                    <div class="text-sm opacity-90">Point of Sale System</div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <div class="text-sm opacity-90">Cashier</div>
+                        <div class="font-semibold" id="employeeName">Loading...</div>
+                    </div>
+                    <button onclick="logout()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition">
+                        Logout
+                    </button>
+                    <a href="/admin" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition">
+                        Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <h2 class="text-3xl font-bold text-center mb-6 gradient-bg bg-clip-text text-transparent">Employee Login</h2>
+            <div class="space-y-4">
+                <input type="password" id="pinInput" placeholder="Enter PIN" 
+                    class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none text-center text-2xl tracking-widest"
+                    maxlength="4">
+                <button onclick="login()" class="w-full gradient-bg text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                    Login
+                </button>
+                <div id="loginError" class="text-red-500 text-center text-sm hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Products Section -->
+            <div class="lg:col-span-2">
+                <!-- Categories -->
+                <div class="bg-white rounded-xl shadow-md p-4 mb-6">
+                    <div class="flex space-x-2 overflow-x-auto pb-2" id="categories">
+                        <button onclick="filterByCategory(null)" class="category-btn px-6 py-2 rounded-lg font-semibold whitespace-nowrap bg-purple-600 text-white">
+                            All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h2 class="text-2xl font-bold mb-4">Menu</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="productsGrid">
+                        <!-- Products will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart Section -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl shadow-md p-6 sticky top-6">
+                    <h2 class="text-2xl font-bold mb-4">Current Order</h2>
+                    
+                    <!-- Order Type -->
+                    <div class="flex space-x-2 mb-4">
+                        <button onclick="setOrderType('dine-in')" class="order-type-btn flex-1 py-2 rounded-lg font-semibold bg-purple-600 text-white">
+                            Dine-In
+                        </button>
+                        <button onclick="setOrderType('takeout')" class="order-type-btn flex-1 py-2 rounded-lg font-semibold bg-gray-200 text-gray-700">
+                            Takeout
+                        </button>
+                        <button onclick="setOrderType('delivery')" class="order-type-btn flex-1 py-2 rounded-lg font-semibold bg-gray-200 text-gray-700">
+                            Delivery
+                        </button>
+                    </div>
+
+                    <!-- Cart Items -->
+                    <div class="space-y-3 mb-4 max-h-96 overflow-y-auto" id="cartItems">
+                        <div class="text-center text-gray-400 py-8">
+                            Cart is empty
+                        </div>
+                    </div>
+
+                    <!-- Totals -->
+                    <div class="border-t pt-4 space-y-2">
+                        <div class="flex justify-between text-gray-600">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Tax (8%):</span>
+                            <span id="tax">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Discount:</span>
+                            <span id="discount">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-2xl font-bold border-t pt-2">
+                            <span>Total:</span>
+                            <span id="total">$0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="space-y-2 mt-4">
+                        <button onclick="showDiscountModal()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white py-3 rounded-lg font-semibold transition">
+                            Apply Discount
+                        </button>
+                        <button onclick="showPaymentModal()" class="w-full lava-gradient text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                            Checkout
+                        </button>
+                        <button onclick="clearCart()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 rounded-lg font-semibold transition">
+                            Clear Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <h2 class="text-3xl font-bold text-center mb-6">Payment</h2>
+            <div class="text-center mb-6">
+                <div class="text-gray-600">Total Amount</div>
+                <div class="text-4xl font-bold lava-gradient bg-clip-text text-transparent" id="paymentTotal">$0.00</div>
+            </div>
+            
+            <div class="space-y-3">
+                <button onclick="processPayment('cash')" class="w-full bg-green-500 hover:bg-green-600 text-white py-4 rounded-lg font-semibold text-lg transition">
+                    💵 Cash
+                </button>
+                <button onclick="processPayment('card')" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-4 rounded-lg font-semibold text-lg transition">
+                    💳 Card
+                </button>
+                <button onclick="processPayment('mobile')" class="w-full bg-purple-500 hover:bg-purple-600 text-white py-4 rounded-lg font-semibold text-lg transition">
+                    📱 Mobile Payment
+                </button>
+                <button onclick="closePaymentModal()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 rounded-lg font-semibold transition">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Discount Modal -->
+    <div id="discountModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <h2 class="text-2xl font-bold text-center mb-6">Apply Discount</h2>
+            <input type="text" id="discountCode" placeholder="Enter discount code" 
+                class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none mb-4">
+            <div class="space-y-2">
+                <button onclick="applyDiscount()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-semibold transition">
+                    Apply
+                </button>
+                <button onclick="closeDiscountModal()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 rounded-lg font-semibold transition">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentEmployee = null;
+        let cart = [];
+        let orderType = 'dine-in';
+        let categories = [];
+        let products = [];
+        let currentDiscount = 0;
+        let ws = null;
+
+        // Initialize WebSocket
+        function initWebSocket() {
+            ws = new WebSocket(`ws://${window.location.host}/ws`);
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                console.log('WebSocket message:', data);
+                if (data.type === 'new_order') {
+                    showNotification('New order received!');
+                }
+            };
+        }
+
+        // Login
+        async function login() {
+            const pin = document.getElementById('pinInput').value;
+            try {
+                const response = await fetch(`/api/employees/login?pin=${pin}`, {
+                    method: 'POST'
+                });
+                if (response.ok) {
+                    currentEmployee = await response.json();
+                    document.getElementById('employeeName').textContent = currentEmployee.name;
+                    document.getElementById('loginModal').classList.add('hidden');
+                    loadData();
+                    initWebSocket();
+                } else {
+                    document.getElementById('loginError').textContent = 'Invalid PIN';
+                    document.getElementById('loginError').classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+            }
+        }
+
+        function logout() {
+            currentEmployee = null;
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('pinInput').value = '';
+        }
+
+        // Load data
+        async function loadData() {
+            await loadCategories();
+            await loadProducts();
+        }
+
+        async function loadCategories() {
+            const response = await fetch('/api/categories');
+            categories = await response.json();
+            renderCategories();
+        }
+
+        async function loadProducts(categoryId = null) {
+            const url = categoryId ? `/api/products?category_id=${categoryId}` : '/api/products';
+            const response = await fetch(url);
+            products = await response.json();
+            renderProducts();
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categories');
+            const allBtn = container.querySelector('button');
+            container.innerHTML = '';
+            container.appendChild(allBtn);
+            
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'category-btn px-6 py-2 rounded-lg font-semibold whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300 transition';
+                btn.textContent = `${cat.icon || '📦'} ${cat.name}`;
+                btn.onclick = () => filterByCategory(cat.id);
+                container.appendChild(btn);
+            });
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4 cursor-pointer border-2 border-transparent hover:border-purple-400';
+                card.onclick = () => addToCart(product);
+                
+                card.innerHTML = `
+                    <div class="text-4xl mb-2 text-center">${getProductEmoji(product.category_id)}</div>
+                    <h3 class="font-semibold text-center mb-1">${product.name}</h3>
+                    <p class="text-sm text-gray-600 text-center mb-2">${product.description || ''}</p>
+                    <div class="text-xl font-bold text-center text-purple-600">$${product.price.toFixed(2)}</div>
+                    ${product.stock_quantity <= product.low_stock_threshold ? 
+                        '<div class="text-xs text-red-500 text-center mt-1">Low Stock</div>' : ''}
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function getProductEmoji(categoryId) {
+            const emojis = ['☕', '🥐', '🍰', '🥗', '🍔', '🍕', '🍜', '🥤'];
+            return emojis[categoryId % emojis.length] || '🍽️';
+        }
+
+        function filterByCategory(categoryId) {
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.className = 'category-btn px-6 py-2 rounded-lg font-semibold whitespace-nowrap bg-gray-200 text-gray-700 hover:bg-gray-300 transition';
+            });
+            event.target.className = 'category-btn px-6 py-2 rounded-lg font-semibold whitespace-nowrap bg-purple-600 text-white';
+            loadProducts(categoryId);
+        }
+
+        function setOrderType(type) {
+            orderType = type;
+            document.querySelectorAll('.order-type-btn').forEach(btn => {
+                btn.className = 'order-type-btn flex-1 py-2 rounded-lg font-semibold bg-gray-200 text-gray-700';
+            });
+            event.target.className = 'order-type-btn flex-1 py-2 rounded-lg font-semibold bg-purple-600 text-white';
+        }
+
+        function addToCart(product) {
+            const existingItem = cart.find(item => item.product.id === product.id);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    product: product,
+                    quantity: 1
+                });
+            }
+            renderCart();
+            showNotification(`Added ${product.name} to cart`);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        function updateQuantity(index, delta) {
+            cart[index].quantity += delta;
+            if (cart[index].quantity <= 0) {
+                removeFromCart(index);
+            } else {
+                renderCart();
+            }
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-400 py-8">Cart is empty</div>';
+                updateTotals();
+                return;
+            }
+            
+            container.innerHTML = '';
+            cart.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'cart-item bg-gray-50 rounded-lg p-3';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-1">
+                            <div class="font-semibold">${item.product.name}</div>
+                            <div class="text-sm text-gray-600">$${item.product.price.toFixed(2)} each</div>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700">✕</button>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <button onclick="updateQuantity(${index}, -1)" class="bg-gray-200 hover:bg-gray-300 w-8 h-8 rounded-lg font-bold">-</button>
+                            <span class="w-8 text-center font-semibold">${item.quantity}</span>
+                            <button onclick="updateQuantity(${index}, 1)" class="bg-gray-200 hover:bg-gray-300 w-8 h-8 rounded-lg font-bold">+</button>
+                        </div>
+                        <div class="font-bold text-purple-600">$${(item.product.price * item.quantity).toFixed(2)}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            updateTotals();
+        }
+
+        function updateTotals() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+            const tax = (subtotal - currentDiscount) * 0.08;
+            const total = subtotal - currentDiscount + tax;
+            
+            document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('discount').textContent = `-$${currentDiscount.toFixed(2)}`;
+            document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+        }
+
+        function clearCart() {
+            if (confirm('Clear all items from cart?')) {
+                cart = [];
+                currentDiscount = 0;
+                renderCart();
+            }
+        }
+
+        function showPaymentModal() {
+            if (cart.length === 0) {
+                alert('Cart is empty!');
+                return;
+            }
+            const total = parseFloat(document.getElementById('total').textContent.replace('$', ''));
+            document.getElementById('paymentTotal').textContent = `$${total.toFixed(2)}`;
+            document.getElementById('paymentModal').classList.remove('hidden');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.add('hidden');
+        }
+
+        function showDiscountModal() {
+            document.getElementById('discountModal').classList.remove('hidden');
+        }
+
+        function closeDiscountModal() {
+            document.getElementById('discountModal').classList.add('hidden');
+        }
+
+        async function applyDiscount() {
+            const code = document.getElementById('discountCode').value;
+            try {
+                const response = await fetch(`/api/discounts/validate/${code}`);
+                if (response.ok) {
+                    const discount = await response.json();
+                    const subtotal = cart.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+                    
+                    if (discount.discount_type === 'percentage') {
+                        currentDiscount = subtotal * (discount.discount_value / 100);
+                    } else {
+                        currentDiscount = discount.discount_value;
+                    }
+                    
+                    updateTotals();
+                    closeDiscountModal();
+                    showNotification('Discount applied!');
+                } else {
+                    alert('Invalid discount code');
+                }
+            } catch (error) {
+                console.error('Discount error:', error);
+            }
+        }
+
+        async function processPayment(method) {
+            try {
+                const orderData = {
+                    employee_id: currentEmployee.id,
+                    order_type: orderType,
+                    items: cart.map(item => ({
+                        product_id: item.product.id,
+                        quantity: item.quantity
+                    })),
+                    discount_code: currentDiscount > 0 ? document.getElementById('discountCode').value : null
+                };
+                
+                const orderResponse = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+                
+                if (!orderResponse.ok) throw new Error('Order creation failed');
+                
+                const order = await orderResponse.json();
+                
+                const paymentData = {
+                    order_id: order.id,
+                    method: method,
+                    amount: order.total
+                };
+                
+                const paymentResponse = await fetch('/api/payments', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(paymentData)
+                });
+                
+                if (!paymentResponse.ok) throw new Error('Payment failed');
+                
+                showNotification(`Order ${order.order_number} completed!`);
+                cart = [];
+                currentDiscount = 0;
+                renderCart();
+                closePaymentModal();
+                
+            } catch (error) {
+                console.error('Payment error:', error);
+                alert('Payment failed. Please try again.');
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Enter key handlers
+        document.getElementById('pinInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') login();
+        });
+
+        document.getElementById('discountCode').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') applyDiscount();
+        });
+    </script>
+</body>
+</html>
