@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lava Lounge - POS System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header-info {
+            text-align: right;
+        }
+
+        .header-info div {
+            margin: 5px 0;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 450px;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .products-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .products-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .products-grid::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .products-grid::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .product-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            border: 2px solid transparent;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border-color: #667eea;
+        }
+
+        .product-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .product-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .product-price {
+            color: #667eea;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .cart-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            max-height: 800px;
+        }
+
+        .cart-header {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            max-height: 350px;
+        }
+
+        .cart-items::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .cart-items::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .cart-items::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .cart-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .cart-item-price {
+            color: #666;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .qty-btn:hover {
+            background: #5568d3;
+            transform: scale(1.1);
+        }
+
+        .qty-display {
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .remove-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .remove-btn:hover {
+            background: #ee5a6f;
+            transform: scale(1.05);
+        }
+
+        .cart-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .summary-row.total {
+            font-size: 1.5em;
+            font-weight: bold;
+            border-top: 2px solid white;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .cart-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .clear-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #ee5a6f;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .checkout-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+        }
+
+        .bottom-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .quick-action-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            font-size: 2em;
+            margin-bottom: 25px;
+            color: #333;
+            text-align: center;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .payment-method {
+            padding: 20px;
+            border: 3px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        .payment-method:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .payment-method.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .payment-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .modal-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cancel-btn {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .cancel-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .confirm-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+        }
+
+        .receipt {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed #333;
+            padding-bottom: 15px;
+        }
+
+        .receipt-header h2 {
+            font-size: 2em;
+            color: #ff6b6b;
+            margin-bottom: 5px;
+        }
+
+        .receipt-items {
+            margin: 20px 0;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 5px 0;
+        }
+
+        .receipt-total {
+            border-top: 2px solid #333;
+            padding-top: 15px;
+            margin-top: 15px;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px dashed #333;
+            color: #666;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-cart-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .bottom-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            }
+
+            .tabs {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 2000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .discount-section {
+            margin-bottom: 15px;
+        }
+
+        .discount-btn {
+            width: 100%;
+            padding: 12px;
+            background: #ffd93d;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .discount-btn:hover {
+            background: #ffcd1a;
+            transform: translateY(-2px);
+        }
+
+        .table-selection {
+            margin-bottom: 15px;
+        }
+
+        .table-selection select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>🌋 Lava Lounge</h1>
+                <p>Point of Sale System</p>
+            </div>
+            <div class="header-info">
+                <div id="currentDate"></div>
+                <div id="currentTime"></div>
+                <div>Cashier: <strong id="cashierName">Admin</strong></div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="products-section">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Search products...">
+                </div>
+                
+                <div class="tabs">
+                    <button class="tab active" data-category="all">All Items</button>
+                    <button class="tab" data-category="coffee">☕ Coffee</button>
+                    <button class="tab" data-category="tea">🍵 Tea</button>
+                    <button class="tab" data-category="pastries">🥐 Pastries</button>
+                    <button class="tab" data-category="sandwiches">🥪 Sandwiches</button>
+                    <button class="tab" data-category="desserts">🍰 Desserts</button>
+                    <button class="tab" data-category="beverages">🥤 Beverages</button>
+                </div>
+
+                <div class="products-grid" id="productsGrid"></div>
+            </div>
+
+            <div class="cart-section">
+                <div class="cart-header">🛒 Current Order</div>
+                
+                <div class="table-selection">
+                    <select id="tableSelect">
+                        <option value="">Select Table (Optional)</option>
+                        <option value="Table 1">Table 1</option>
+                        <option value="Table 2">Table 2</option>
+                        <option value="Table 3">Table 3</option>
+                        <option value="Table 4">Table 4</option>
+                        <option value="Table 5">Table 5</option>
+                        <option value="Table 6">Table 6</option>
+                        <option value="Table 7">Table 7</option>
+                        <option value="Table 8">Table 8</option>
+                        <option value="Takeaway">Takeaway</option>
+                    </select>
+                </div>
+
+                <div class="cart-items" id="cartItems">
+                    <div class="empty-cart">
+                        <div class="empty-cart-icon">🛒</div>
+                        <p>Cart is empty</p>
+                        <p>Add items to get started</p>
+                    </div>
+                </div>
+
+                <div class="discount-section">
+                    <button class="discount-btn" onclick="applyDiscount()">💰 Apply Discount</button>
+                </div>
+
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax (8%):</span>
+                        <span id="tax">$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Discount:</span>
+                        <span id="discount">$0.00</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total:</span>
+                        <span id="total">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="cart-actions">
+                    <button class="action-btn clear-btn" onclick="clearCart()">Clear Cart</button>
+                    <button class="action-btn checkout-btn" onclick="openCheckout()">Checkout</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-section">
+            <div class="section-card">
+                <div class="section-title">⚡ Quick Actions</div>
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="viewSalesReport()">📊 Sales Report</button>
+                    <button class="quick-action-btn" onclick="viewTransactions()">📜 Transactions</button>
+                    <button class="quick-action-btn" onclick="manageInventory()">📦 Inventory</button>
+                    <button class="quick-action-btn" onclick="openSettings()">⚙️ Settings</button>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">📈 Today's Stats</div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="todaySales">$0</div>
+                        <div class="stat-label">Total Sales</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="todayOrders">0</div>
+                        <div class="stat-label">Orders</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avgOrder">$0</div>
+                        <div class="stat-label">Avg Order</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="topItem">-</div>
+                        <div class="stat-label">Top Item</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">💳 Payment</div>
+            
+            <div class="payment-methods">
+                <div class="payment-method" data-method="cash" onclick="selectPaymentMethod('cash')">
+                    <div class="payment-icon">💵</div>
+                    <div>Cash</div>
+                </div>
+                <div class="payment-method" data-method="card" onclick="selectPaymentMethod('card')">
+                    <div class="payment-icon">💳</div>
+                    <div>Card</div>
+                </div>
+                <div class="payment-method" data-method="mobile" onclick="selectPaymentMethod('mobile')">
+                    <div class="payment-icon">📱</div>
+                    <div>Mobile Pay</div>
+                </div>
+                <div class="payment-method" data-method="other" onclick="selectPaymentMethod('other')">
+                    <div class="payment-icon">💰</div>
+                    <div>Other</div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Amount Received:</label>
+                <input type="number" id="amountReceived" placeholder="Enter amount" step="0.01">
+            </div>
+
+            <div class="input-group">
+                <label>Change:</label>
+                <input type="text" id="changeAmount" readonly style="background: #f0f0f0;">
+            </div>
+
+            <div class="input-group">
+                <label>Customer Name (Optional):</label>
+                <input type="text" id="customerName" placeholder="Enter customer name">
+            </div>
+
+            <div class="modal-actions">
+                <button class="modal-btn cancel-btn" onclick="closeCheckout()">Cancel</button>
+                <button class="modal-btn confirm-btn" onclick="completePayment()">Complete Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="modal" id="receiptModal">
+        <div class="modal-content">
+            <div class="receipt" id="receiptContent">
+                <div class="receipt-header">
+                    <h2>🌋 Lava Lounge</h2>
+                    <p>Thank you for your visit!</p>
+                    <p style="font-size: 0.9em; margin-top: 10px;">
+                        <span id="receiptDate"></span><br>
+                        <span id="receiptTime"></span>
+                    </p>
+                </div>
+
+                <div id="receiptTable"></div>
+                <div id="receiptCustomer"></div>
+
+                <div class="receipt-items" id="receiptItems"></div>
+
+                <div style="margin: 15px 0; padding: 10px 0; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>Subtotal:</span>
+                        <span id="receiptSubtotal"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>Tax:</span>
+                        <span id="receiptTax"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>Discount:</span>
+                        <span id="receiptDiscount"></span>
+                    </div>
+                </div>
+
+                <div class="receipt-total">
+                    <span>Total:</span>
+                    <span id="receiptTotal"></span>
+                </div>
+
+                <div style="margin: 15px 0; padding: 10px 0; border-top: 1px solid #ddd;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>Payment Method:</span>
+                        <span id="receiptPaymentMethod"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>Amount Paid:</span>
+                        <span id="receiptAmountPaid"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Change:</span>
+                        <span id="receiptChange"></span>
+                    </div>
+                </div>
+
+                <div class="receipt-footer">
+                    <p>Order #<span id="receiptOrderNumber"></span></p>
+                    <p>Cashier: <span id="receiptCashier"></span></p>
+                    <p style="margin-top: 15px;">Visit us again soon! ☕</p>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="modal-btn cancel-btn" onclick="printReceipt()">🖨️ Print</button>
+                <button class="modal-btn confirm-btn" onclick="closeReceipt()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Report Modal -->
+    <div class="modal" id="salesReportModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">📊 Sales Report</div>
+            
+            <div style="margin-bottom: 20px;">
+                <select id="reportPeriod" onchange="updateSalesReport()" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px;">
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="all">All Time</option>
+                </select>
+            </div>
+
+            <div id="salesReportContent" style="max-height: 500px; overflow-y: auto;"></div>
+
+            <div class="modal-actions" style="grid-template-columns: 1fr;">
+                <button class="modal-btn confirm-btn" onclick="closeSalesReport()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transactions Modal -->
+    <div class="modal" id="transactionsModal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">📜 Transaction History</div>
+            
+            <div id="transactionsContent" style="max-height: 500px; overflow-y: auto;"></div>
+
+            <div class="modal-actions" style="grid-template-columns: 1fr;">
+                <button class="modal-btn confirm-btn" onclick="closeTransactions()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory Modal -->
+    <div class="modal" id="inventoryModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">📦 Inventory Management</div>
+            
+            <div id="inventoryContent" style="max-height: 500px; overflow-y: auto;"></div>
+
+            <div class="modal-actions" style="grid-template-columns: 1fr;">
+                <button class="modal-btn confirm-btn" onclick="closeInventory()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">⚙️ Settings</div>
+            
+            <div class="input-group">
+                <label>Cashier Name:</label>
+                <input type="text" id="settingsCashierName" placeholder="Enter cashier name">
+            </div>
+
+            <div class="input-group">
+                <label>Tax Rate (%):</label>
+                <input type="number" id="settingsTaxRate" placeholder="Enter tax rate" step="0.1" value="8">
+            </div>
+
+            <div class="input-group">
+                <label>Currency Symbol:</label>
+                <input type="text" id="settingsCurrency" placeholder="Enter currency symbol" value="$">
+            </div>
+
+            <div class="modal-actions">
+                <button class="modal-btn cancel-btn" onclick="closeSettings()">Cancel</button>
+                <button class="modal-btn confirm-btn" onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Product Database
+        const products = [
+            // Coffee
+            { id: 1, name: 'Espresso', price: 3.50, category: 'coffee', icon: '☕' },
+            { id: 2, name: 'Cappuccino', price: 4.50, category: 'coffee', icon: '☕' },
+            { id: 3, name: 'Latte', price: 4.75, category: 'coffee', icon: '☕' },
+            { id: 4, name: 'Americano', price: 3.75, category: 'coffee', icon: '☕' },
+            { id: 5, name: 'Mocha', price: 5.25, category: 'coffee', icon: '☕' },
+            { id: 6, name: 'Macchiato', price: 4.25, category: 'coffee', icon: '☕' },
+            { id: 7, name: 'Flat White', price: 4.50, category: 'coffee', icon: '☕' },
+            { id: 8, name: 'Iced Coffee', price: 4.00, category: 'coffee', icon: '🧊' },
+            
+            // Tea
+            { id: 9, name: 'Green Tea', price: 3.00, category: 'tea', icon: '🍵' },
+            { id: 10, name: 'Black Tea', price: 3.00, category: 'tea', icon: '🍵' },
+            { id: 11, name: 'Chai Latte', price: 4.50, category: 'tea', icon: '🍵' },
+            { id: 12, name: 'Earl Grey', price: 3.25, category: 'tea', icon: '🍵' },
+            { id: 13, name: 'Herbal Tea', price: 3.50, category: 'tea', icon: '🍵' },
+            { id: 14, name: 'Matcha Latte', price: 5.00, category: 'tea', icon: '🍵' },
+            
+            // Pastries
+            { id: 15, name: 'Croissant', price: 3.50, category: 'pastries', icon: '🥐' },
+            { id: 16, name: 'Muffin', price: 3.25, category: 'pastries', icon: '🧁' },
+            { id: 17, name: 'Danish', price: 3.75, category: 'pastries', icon: '🥐' },
+            { id: 18, name: 'Bagel', price: 2.75, category: 'pastries', icon: '🥯' },
+            { id: 19, name: 'Scone', price: 3.00, category: 'pastries', icon: '🥐' },
+            { id: 20, name: 'Donut', price: 2.50, category: 'pastries', icon: '🍩' },
+            
+            // Sandwiches
+            { id: 21, name: 'Club Sandwich', price: 8.50, category: 'sandwiches', icon: '🥪' },
+            { id: 22, name: 'BLT', price: 7.50, category: 'sandwiches', icon: '🥪' },
+            { id: 23, name: 'Grilled Cheese', price: 6.50, category: 'sandwiches', icon: '🥪' },
+            { id: 24, name: 'Turkey Sandwich', price: 8.00, category: 'sandwiches', icon: '🥪' },
+            { id: 25, name: 'Veggie Wrap', price: 7.75, category: 'sandwiches', icon: '🌯' },
+            { id: 26, name: 'Chicken Panini', price: 9.00, category: 'sandwiches', icon: '🥪' },
+            
+            // Desserts
+            { id: 27, name: 'Cheesecake', price: 5.50, category: 'desserts', icon: '🍰' },
+            { id: 28, name: 'Brownie', price: 4.00, category: 'desserts', icon: '🍫' },
+            { id: 29, name: 'Tiramisu', price: 6.00, category: 'desserts', icon: '🍰' },
+            { id: 30, name: 'Apple Pie', price: 4.50, category: 'desserts', icon: '🥧' },
+            { id: 31, name: 'Cookies', price: 2.50, category: 'desserts', icon: '🍪' },
+            { id: 32, name: 'Ice Cream', price: 4.00, category: 'desserts', icon: '🍨' },
+            
+            // Beverages
+            { id: 33, name: 'Orange Juice', price: 3.50, category: 'beverages', icon: '🍊' },
+            { id: 34, name: 'Smoothie', price: 5.50, category: 'beverages', icon: '🥤' },
+            { id: 35, name: 'Milkshake', price: 5.00, category: 'beverages', icon: '🥤' },
+            { id: 36, name: 'Lemonade', price: 3.00, category: 'beverages', icon: '🍋' },
+            { id: 37, name: 'Iced Tea', price: 3.25, category: 'beverages', icon: '🧊' },
+            { id: 38, name: 'Hot Chocolate', price: 4.00, category: 'beverages', icon: '☕' },
+            { id: 39, name: 'Soda', price: 2.50, category: 'beverages', icon: '🥤' },
+            { id: 40, name: 'Water', price: 1.50, category: 'beverages', icon: '💧' }
+        ];
+
+        // State Management
+        let cart = [];
+        let currentCategory = 'all';
+        let selectedPaymentMethod = '';
+        let discountPercent = 0;
+        let transactions = JSON.parse(localStorage.getItem('lavaLoungeTransactions')) || [];
+        let settings = JSON.parse(localStorage.getItem('lavaLoungeSettings')) || {
+            cashierName: 'Admin',
+            taxRate: 8,
+            currency: '$'
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderProducts();
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            updateStats();
+            document.getElementById('cashierName').textContent = settings.cashierName;
+            
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const filteredProducts = products.filter(p => 
+                    p.name.toLowerCase().includes(searchTerm) &&
+                    (currentCategory === 'all' || p.category === currentCategory)
+                );
+                renderProducts(filteredProducts);
+            });
+
+            // Amount received change calculation
+            document.getElementById('amountReceived').addEventListener('input', calculateChange);
+
+            // Tab switching
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentCategory = this.dataset.category;
+                    document.getElementById('searchInput').value = '';
+                    renderProducts();
+                });
+            });
+        });
+
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', dateOptions);
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('en-US', timeOptions);
+        }
+
+        function renderProducts(productList = null) {
+            const productsToRender = productList || products.filter(p => 
+                currentCategory === 'all' || p.category === currentCategory
+            );
+            
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = productList.map(p => `
+                <div class="product-card" onclick="addToCart(${p.id})">
+                    <div class="product-icon">${p.icon}</div>
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-price">${settings.currency}${p.price.toFixed(2)}</div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            
+            renderCart();
+            updateTotals();
+            showNotification(`${product.name} added to cart!`);
+        }
+
+        function renderCart() {
+            const cartItemsDiv = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = `
+                    <div class="empty-cart">
+                        <div class="empty-cart-icon">🛒</div>
+                        <p>Cart is empty</p>
+                        <p>Add items to get started</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            cartItemsDiv.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.icon} ${item.name}</div>
+                        <div class="cart-item-price">${settings.currency}${item.price.toFixed(2)} each</div>
+                    </div>
+                    <div class="cart-item-controls">
+                        <button class="qty-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+                        <span class="qty-display">${item.quantity}</span>
+                        <button class="qty-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                        <button class="remove-btn" onclick="removeFromCart(${item.id})">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateQuantity(productId, change) {
+            const item = cart.find(i => i.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    renderCart();
+                    updateTotals();
+                }
+            }
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            renderCart();
+            updateTotals();
+            showNotification('Item removed from cart');
+        }
+
+        function clearCart() {
+            if (cart.length === 0) return;
+            
+            if (confirm('Are you sure you want to clear the cart?')) {
+                cart = [];
+                discountPercent = 0;
+                renderCart();
+                updateTotals();
+                showNotification('Cart cleared');
+            }
+        }
+
+        function updateTotals() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const discountAmount = subtotal * (discountPercent / 100);
+            const subtotalAfterDiscount = subtotal - discountAmount;
+            const tax = subtotalAfterDiscount * (settings.taxRate / 100);
+            const total = subtotalAfterDiscount + tax;
+            
+            document.getElementById('subtotal').textContent = `${settings.currency}${subtotal.toFixed(2)}`;
+            document.getElementById('tax').textContent = `${settings.currency}${tax.toFixed(2)}`;
+            document.getElementById('discount').textContent = `-${settings.currency}${discountAmount.toFixed(2)}`;
+            document.getElementById('total').textContent = `${settings.currency}${total.toFixed(2)}`;
+        }
+
+        function applyDiscount() {
+            const discount = prompt('Enter discount percentage (0-100):');
+            if (discount !== null) {
+                const discountNum = parseFloat(discount);
+                if (!isNaN(discountNum) && discountNum >= 0 && discountNum <= 100) {
+                    discountPercent = discountNum;
+                    updateTotals();
+                    showNotification(`${discountNum}% discount applied!`);
+                } else {
+                    alert('Please enter a valid discount percentage between 0 and 100');
+                }
+            }
+        }
+
+        function openCheckout() {
+            if (cart.length === 0) {
+                alert('Cart is empty! Add items before checkout.');
+                return;
+            }
+            
+            document.getElementById('checkoutModal').classList.add('active');
+            document.getElementById('amountReceived').value = '';
+            document.getElementById('changeAmount').value = '';
+            document.getElementById('customerName').value = '';
+            selectedPaymentMethod = '';
+            document.querySelectorAll('.payment-method').forEach(pm => pm.classList.remove('selected'));
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').classList.remove('active');
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('.payment-method').forEach(pm => pm.classList.remove('selected'));
+            document.querySelector(`[data-method="${method}"]`).classList.add('selected');
+        }
+
+        function calculateChange() {
+            const total = parseFloat(document.getElementById('total').textContent.replace(settings.currency, ''));
+            const received = parseFloat(document.getElementById('amountReceived').value) || 0;
+            const change = received - total;
+            
+            document.getElementById('changeAmount').value = change >= 0 ? 
+                `${settings.currency}${change.toFixed(2)}` : 
+                `${settings.currency}0.00`;
+        }
+
+        function completePayment() {
+            if (!selectedPaymentMethod) {
+                alert('Please select a payment method');
+                return;
+            }
+            
+            const total = parseFloat(document.getElementById('total').textContent.replace(settings.currency, ''));
+            const received = parseFloat(document.getElementById('amountReceived').value) || 0;
+            
+            if (selectedPaymentMethod === 'cash' && received < total) {
+                alert('Amount received is less than total');
+                return;
+            }
+            
+            // Create transaction
+            const transaction = {
+                id: Date.now(),
+                date: new Date().toISOString(),
+                items: [...cart],
+                subtotal: parseFloat(document.getElementById('subtotal').textContent.replace(settings.currency, '')),
+                tax: parseFloat(document.getElementById('tax').textContent.replace(settings.currency, '')),
+                discount: parseFloat(document.getElementById('discount').textContent.replace('-' + settings.currency, '')),
+                total: total,
+                paymentMethod: selectedPaymentMethod,
+                amountPaid: received,
+                change: received - total,
+                customerName: document.getElementById('customerName').value || 'Guest',
+                table: document.getElementById('tableSelect').value || 'N/A',
+                cashier: settings.cashierName
+            };
+            
+            transactions.push(transaction);
+            localStorage.setItem('lavaLoungeTransactions', JSON.stringify(transactions));
+            
+            closeCheckout();
+            showReceipt(transaction);
+            
+            // Reset cart
+            cart = [];
+            discountPercent = 0;
+            document.getElementById('tableSelect').value = '';
+            renderCart();
+            updateTotals();
+            updateStats();
+            
+            showNotification('Payment completed successfully!');
+        }
+
+        function showReceipt(transaction) {
+            const modal = document.getElementById('receiptModal');
+            const now = new Date(transaction.date);
+            
+            document.getElementById('receiptDate').textContent = now.toLocaleDateString();
+            document.getElementById('receiptTime').textContent = now.toLocaleTimeString();
+            document.getElementById('receiptOrderNumber').textContent = transaction.id;
+            document.getElementById('receiptCashier').textContent = transaction.cashier;
+            
+            if (transaction.table && transaction.table !== 'N/A') {
+                document.getElementById('receiptTable').innerHTML = `<p style="text-align: center; margin: 10px 0;"><strong>Table: ${transaction.table}</strong></p>`;
+            } else {
+                document.getElementById('receiptTable').innerHTML = '';
+            }
+            
+            if (transaction.customerName && transaction.customerName !== 'Guest') {
+                document.getElementById('receiptCustomer').innerHTML = `<p style="text-align: center; margin: 10px 0;">Customer: ${transaction.customerName}</p>`;
+            } else {
+                document.getElementById('receiptCustomer').innerHTML = '';
+            }
+            
+            document.getElementById('receiptItems').innerHTML = transaction.items.map(item => `
+                <div class="receipt-item">
+                    <span>${item.name} x${item.quantity}</span>
+                    <span>${settings.currency}${(item.price * item.quantity).toFixed(2)}</span>
+                </div>
+            `).join('');
+            
+            document.getElementById('receiptSubtotal').textContent = `${settings.currency}${transaction.subtotal.toFixed(2)}`;
+            document.getElementById('receiptTax').textContent = `${settings.currency}${transaction.tax.toFixed(2)}`;
+            document.getElementById('receiptDiscount').textContent = `-${settings.currency}${transaction.discount.toFixed(2)}`;
+            document.getElementById('receiptTotal').textContent = `${settings.currency}${transaction.total.toFixed(2)}`;
+            document.getElementById('receiptPaymentMethod').textContent = transaction.paymentMethod.toUpperCase();
+            document.getElementById('receiptAmountPaid').textContent = `${settings.currency}${transaction.amountPaid.toFixed(2)}`;
+            document.getElementById('receiptChange').textContent = `${settings.currency}${transaction.change.toFixed(2)}`;
+            
+            modal.classList.add('active');
+        }
+
+        function closeReceipt() {
+            document.getElementById('receiptModal').classList.remove('active');
+        }
+
+        function printReceipt() {
+            const receiptContent = document.getElementById('receiptContent').innerHTML;
+            const printWindow = window.open('', '', 'height=600,width=400');
+            printWindow.document.write('<html><head><title>Receipt</title>');
+            printWindow.document.write('<style>body{font-family:monospace;padding:20px;}</style>');
+            printWindow.document.write('</head><body>');
+            printWindow.document.write(receiptContent);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function updateStats() {
+            const today = new Date().toDateString();
+            const todayTransactions = transactions.filter(t => 
+                new Date(t.date).toDateString() === today
+            );
+            
+            const totalSales = todayTransactions.reduce((sum, t) => sum + t.total, 0);
+            const totalOrders = todayTransactions.length;
+            const avgOrder = totalOrders > 0 ? totalSales / totalOrders : 0;
+            
+            // Find top item
+            const itemCounts = {};
+            todayTransactions.forEach(t => {
+                t.items.forEach(item => {
+                    itemCounts[item.name] = (itemCounts[item.name] || 0) + item.quantity;
+                });
+            });
+            
+            const topItem = Object.keys(itemCounts).length > 0 ?
+                Object.keys(itemCounts).reduce((a, b) => itemCounts[a] > itemCounts[b] ? a : b) :
+                '-';
+            
+            document.getElementById('todaySales').textContent = `${settings.currency}${totalSales.toFixed(0)}`;
+            document.getElementById('todayOrders').textContent = totalOrders;
+            document.getElementById('avgOrder').textContent = `${settings.currency}${avgOrder.toFixed(0)}`;
+            document.getElementById('topItem').textContent = topItem.length > 10 ? topItem.substring(0, 10) + '...' : topItem;
+        }
+
+        function viewSalesReport() {
+            document.getElementById('salesReportModal').classList.add('active');
+            updateSalesReport();
+        }
+
+        function updateSalesReport() {
+            const period = document.getElementById('reportPeriod').value;
+            let filteredTransactions = [];
+            const now = new Date();
+            
+            switch(period) {
+                case 'today':
+                    filteredTransactions = transactions.filter(t => 
+                        new Date(t.date).toDateString() === now.toDateString()
+                    );
+                    break;
+                case 'week':
+                    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                    filteredTransactions = transactions.filter(t => 
+                        new Date(t.date) >= weekAgo
+                    );
+                    break;
+                case 'month':
+                    filteredTransactions = transactions.filter(t => 
+                        new Date(t.date).getMonth() === now.getMonth() &&
+                        new Date(t.date).getFullYear() === now.getFullYear()
+                    );
+                    break;
+                case 'all':
+                    filteredTransactions = transactions;
+                    break;
+            }
+            
+            const totalSales = filteredTransactions.reduce((sum, t) => sum + t.total, 0);
+            const totalOrders = filteredTransactions.length;
+            const totalTax = filteredTransactions.reduce((sum, t) => sum + t.tax, 0);
+            const totalDiscount = filteredTransactions.reduce((sum, t) => sum + t.discount, 0);
+            
+            // Payment method breakdown
+            const paymentMethods = {};
+            filteredTransactions.forEach(t => {
+                paymentMethods[t.paymentMethod] = (paymentMethods[t.paymentMethod] || 0) + t.total;
+            });
+            
+            // Top selling items
+            const itemSales = {};
+            filteredTransactions.forEach(t => {
+                t.items.forEach(item => {
+                    if (!itemSales[item.name]) {
+                        itemSales[item.name] = { quantity: 0, revenue: 0 };
+                    }
+                    itemSales[item.name].quantity += item.quantity;
+                    itemSales[item.name].revenue += item.price * item.quantity;
+                });
+            });
+            
+            const topItems = Object.entries(itemSales)
+                .sort((a, b) => b[1].revenue - a[1].revenue)
+                .slice(0, 10);
+            
+            let html = `
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 10px; color: white; margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 15px;">Summary</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <div style="font-size: 2em; font-weight: bold;">${settings.currency}${totalSales.toFixed(2)}</div>
+                            <div>Total Sales</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2em; font-weight: bold;">${totalOrders}</div>
+                            <div>Total Orders</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.5em; font-weight: bold;">${settings.currency}${totalTax.toFixed(2)}</div>
+                            <div>Total Tax</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.5em; font-weight: bold;">${settings.currency}${totalDiscount.toFixed(2)}</div>
+                            <div>Total Discounts</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 15px;">Payment Methods</h3>
+                    ${Object.entries(paymentMethods).map(([method, amount]) => `
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 10px; background: white; border-radius: 5px;">
+                            <span style="font-weight: 600; text-transform: capitalize;">${method}</span>
+                            <span style="color: #667eea; font-weight: bold;">${settings.currency}${amount.toFixed(2)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                    <h3 style="margin-bottom: 15px;">Top Selling Items</h3>
+                    ${topItems.map(([name, data], index) => `
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 10px; background: white; border-radius: 5px;">
+                            <div>
+                                <span style="font-weight: bold; margin-right: 10px;">#${index + 1}</span>
+                                <span>${name}</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="color: #667eea; font-weight: bold;">${settings.currency}${data.revenue.toFixed(2)}</div>
+                                <div style="font-size: 0.9em; color: #666;">${data.quantity} sold</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            document.getElementById('salesReportContent').innerHTML = html;
+        }
+
+        function closeSalesReport() {
+            document.getElementById('salesReportModal').classList.remove('active');
+        }
+
+        function viewTransactions() {
+            document.getElementById('transactionsModal').classList.add('active');
+            
+            const sortedTransactions = [...transactions].sort((a, b) => b.id - a.id);
+            
+            let html = sortedTransactions.length === 0 ? 
+                '<p style="text-align: center; padding: 40px; color: #999;">No transactions yet</p>' :
+                sortedTransactions.map(t => {
+                    const date = new Date(t.date);
+                    return `
+                        <div style="background: #f8f9fa; padding: 20px; margin-bottom: 15px; border-radius: 10px; border-left: 4px solid #667eea;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <div>
+                                    <strong>Order #${t.id}</strong>
+                                    <div style="color: #666; font-size: 0.9em; margin-top: 5px;">
+                                        ${date.toLocaleDateString()} ${date.toLocaleTimeString()}
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 1.3em; font-weight: bold; color: #667eea;">${settings.currency}${t.total.toFixed(2)}</div>
+                                    <div style="font-size: 0.9em; color: #666; text-transform: capitalize;">${t.paymentMethod}</div>
+                                </div>
+                            </div>
+                            <div style="border-top: 1px solid #ddd; padding-top: 10px; margin-top: 10px;">
+                                <div style="margin-bottom: 5px;"><strong>Items:</strong></div>
+                                ${t.items.map(item => `
+                                    <div style="margin-left: 15px; color: #666;">
+                                        ${item.name} x${item.quantity} - ${settings.currency}${(item.price * item.quantity).toFixed(2)}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                                ${t.table !== 'N/A' ? `Table: ${t.table} | ` : ''}
+                                Customer: ${t.customerName} | Cashier: ${t.cashier}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            
+            document.getElementById('transactionsContent').innerHTML = html;
+        }
+
+        function closeTransactions() {
+            document.getElementById('transactionsModal').classList.remove('active');
+        }
+
+        function manageInventory() {
+            document.getElementById('inventoryModal').classList.add('active');
+            
+            // Calculate inventory stats from transactions
+            const itemStats = {};
+            products.forEach(p => {
+                itemStats[p.id] = {
+                    name: p.name,
+                    category: p.category,
+                    price: p.price,
+                    sold: 0,
+                    revenue: 0
+                };
+            });
+            
+            transactions.forEach(t => {
+                t.items.forEach(item => {
+                    if (itemStats[item.id]) {
+                        itemStats[item.id].sold += item.quantity;
+                        itemStats[item.id].revenue += item.price * item.quantity;
+                    }
+                });
+            });
+            
+            let html = `
+                <div style="margin-bottom: 20px;">
+                    <input type="text" id="inventorySearch" placeholder="🔍 Search inventory..." 
+                        style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px;"
+                        onkeyup="filterInventory()">
+                </div>
+                <div id="inventoryList">
+                    ${Object.values(itemStats).map(item => `
+                        <div class="inventory-item" style="background: #f8f9fa; padding: 15px; margin-bottom: 10px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: 5px;">${item.name}</div>
+                                <div style="font-size: 0.9em; color: #666; text-transform: capitalize;">${item.category} | ${settings.currency}${item.price.toFixed(2)}</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: bold; color: #667eea;">${item.sold} sold</div>
+                                <div style="font-size: 0.9em; color: #666;">${settings.currency}${item.revenue.toFixed(2)} revenue</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            document.getElementById('inventoryContent').innerHTML = html;
+        }
+
+        function filterInventory() {
+            const searchTerm = document.getElementById('inventorySearch').value.toLowerCase();
+            const items = document.querySelectorAll('.inventory-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(searchTerm) ? 'flex' : 'none';
+            });
+        }
+
+        function closeInventory() {
+            document.getElementById('inventoryModal').classList.remove('active');
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+            document.getElementById('settingsCashierName').value = settings.cashierName;
+            document.getElementById('settingsTaxRate').value = settings.taxRate;
+            document.getElementById('settingsCurrency').value = settings.currency;
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function saveSettings() {
+            settings.cashierName = document.getElementById('settingsCashierName').value || 'Admin';
+            settings.taxRate = parseFloat(document.getElementById('settingsTaxRate').value) || 8;
+            settings.currency = document.getElementById('settingsCurrency').value || '$';
+            
+            localStorage.setItem('lavaLoungeSettings', JSON.stringify(settings));
+            
+            document.getElementById('cashierName').textContent = settings.cashierName;
+            updateTotals();
+            closeSettings();
+            showNotification('Settings saved successfully!');
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
